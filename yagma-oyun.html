@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>By Esberoy | Yağma Listesi (Oyun)</title>
+<style>
+*{box-sizing:border-box;font-family:Georgia,serif}
+html,body{margin:0;background:#16120c;color:#eee}
+body{max-width:620px;margin:0 auto;padding:10px 10px 40px}
+h1{font-size:17px;color:#e8c872;margin:4px 2px 10px}
+button,input,select,textarea{font-size:15px}
+.btn{height:40px;padding:0 12px;border-radius:9px;border:1px solid #6b5a2e;background:#3a3020;color:#f1d98a}
+.btn.ok{background:#2f6b2f;color:#fff}.btn.no{background:#5a2222;color:#fff}
+input,select,textarea{border-radius:8px;border:0;padding:0 10px;height:40px;min-width:0}
+textarea{width:100%;height:130px;padding:8px 10px}
+.bar{display:flex;gap:6px;margin-bottom:8px}.bar input{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;flex:1;min-width:0}
+.chip{flex:0 0 auto;height:36px;padding:0 13px;border-radius:18px;border:1px solid #6b5a2e;background:#2a2318;color:#f1d98a;font-size:13px;white-space:nowrap}
+.chip.on{background:#6b4a10;border-color:#e0b040;color:#ffe08a;font-weight:bold}
+.grp{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.sm{width:36px;height:38px;border-radius:8px;border:1px solid #4a4030;background:#16120c;color:#ddd}
+.card{background:#201b14;border:2px solid #c9a24a;border-radius:14px;padding:12px;margin-bottom:10px}
+.card .t{font-size:12px;color:#c9b27a}
+.card .nm{font-size:22px;font-weight:bold;color:#ffe08a;margin:4px 0 8px;word-break:break-word}
+.xy{display:flex;gap:8px;margin-bottom:8px}
+.xy button{flex:1;height:58px;border-radius:10px;border:2px solid #e0b040;background:#6b4a10;color:#ffe08a;font-weight:bold;font-size:19px;line-height:1.15}
+.xy button small{display:block;font-size:11px;font-weight:normal;color:#e8c872}
+.nav{display:flex;gap:8px}.nav .btn{flex:1;height:46px}.nav .go{flex:2;background:#2f6b2f;color:#fff;font-weight:bold;font-size:16px}
+.form{display:none;gap:6px;flex-wrap:wrap;background:#201b14;border:1px solid #4a3d22;border-radius:10px;padding:8px;margin-bottom:8px}
+.form.show{display:flex}.form input,.form select{flex:1 1 120px}
+.info{font-size:12px;color:#c9b27a;margin:2px 2px 6px}
+.row{display:flex;align-items:center;gap:6px;padding:7px 2px;border-bottom:1px solid #3a3326}
+.row.cur{background:#2a2112;border-radius:8px}
+.row.done .nm2{opacity:.5}.row.done .no{color:#6fd16f}
+.no{width:26px;text-align:center;color:#c9a24a;font-weight:bold;font-size:15px;cursor:pointer}
+.inf{flex:1;min-width:0}.nm2{font-size:16px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co{font-size:12px;color:#aaa}
+.mv{display:flex;flex-direction:column;gap:2px}.mv .sm{height:19px;width:28px;font-size:10px;padding:0}
+.ft{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.ft .btn{flex:1 1 40%;font-size:13px}
+.empty{padding:20px;text-align:center;color:#999}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;border:1px solid #c9a24a;padding:8px 14px;border-radius:8px;font-size:14px;display:none;z-index:9}
+.note{font-size:12px;color:#8a7b50;margin-top:12px}
+
+html,body{height:100%;overflow:hidden}
+body{max-width:none;margin:0;padding:0}
+#game{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#000}
+#pan{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);width:min(98vw,560px);height:55vh;background:#16120c;border:2px solid #4a3d22;border-radius:12px;display:none;flex-direction:column;z-index:20;box-shadow:0 6px 24px #000c;overflow:hidden}
+#pan.big{height:88vh}#pan.show{display:flex}
+.hd{display:flex;gap:6px;align-items:center;padding:8px;background:#2a2318;border-bottom:1px solid #4a3d22;touch-action:none;cursor:move}
+.tt{flex:1;font-size:14px;font-weight:bold;color:#e8c872;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.hb{width:36px;height:34px;border-radius:8px;border:1px solid #6b5a2e;background:#3a3020;color:#fff;font-size:17px}
+.hb.x{background:#a02020;border-color:#e0b040}
+.pin{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px}
+#ico{position:fixed;height:54px;border-radius:14px;background:#1c1409;border:2px solid #c9a24a;color:#e8c872;display:none;align-items:center;gap:4px;padding:4px;user-select:none;-webkit-user-select:none;box-shadow:0 3px 10px #000a;z-index:20}
+.ib{flex:0 0 auto;height:44px;min-width:46px;border-radius:9px;border:1px solid #6b5a2e;background:#3a3020;color:#f1d98a;font-size:12px;line-height:1.15;padding:0 6px}
+.ib.sm2{min-width:34px;font-size:17px}
+.imid{flex:0 0 120px;width:120px;overflow:hidden;text-align:center;touch-action:none;cursor:pointer;line-height:1.25}
+.imid b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imid span{display:block;font-size:11px;color:#c9b27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini{position:fixed;display:none;width:250px;background:#201b14;border:2px solid #c9a24a;border-radius:12px;padding:8px;z-index:20;box-shadow:0 3px 10px #000a}
+#mini .mn{font-size:15px;font-weight:bold;color:#ffe08a;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .xy{margin-bottom:0}#mini .xy button{height:50px;font-size:17px}
+.toast{z-index:40}
+</style>
+</head>
+<body>
+<iframe id="game" allow="fullscreen; autoplay; clipboard-write"></iframe>
+<div id="pan"><div class="hd" id="hd"><div class="tt">By Esberoy | Yağma Listesi</div><button class="hb" id="hBig">⤢</button><button class="hb" id="hMin">–</button><button class="hb x" id="hX">✕</button></div><div class="pin" id="pin">
+
+<div class="card" id="card"></div>
+
+<div class="bar"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button><button class="btn" id="bBulk">Toplu</button></div>
+<div class="grp"><div class="chips" id="chips"></div><button class="sm" id="gEd">✎</button><button class="sm" id="gDel">🗑</button><button class="btn" id="gAdd">+ Grup</button></div>
+
+<div class="form" id="gform"><input id="gN" placeholder="Grup adı (örn. Ezik)"><button class="btn ok" id="gOk">Kaydet</button><button class="btn no" data-x="1">İptal</button></div>
+<div class="form" id="form"><input id="fN" placeholder="İsim"><input id="fC" placeholder="X,Y  (25155,5175)"><select id="fG"></select><button class="btn ok" id="fOk">Kaydet</button><button class="btn no" data-x="1">İptal</button></div>
+<div class="form" id="tform"><textarea id="tTx" placeholder="Her satıra bir köy:&#10;Musto58 24345,5805&#10;merkez 25155,5175"></textarea><button class="btn ok" id="tOk">Ekle</button><button class="btn no" data-x="1">İptal</button></div>
+<div class="form" id="sform"><input id="sC" placeholder="Konum X,Y  (25155,5175)"><button class="btn ok" id="sOk">Bu grup</button><button class="btn ok" id="sAll">Hepsi</button><button class="btn no" data-x="1">İptal</button></div>
+<div class="form" id="dform"><textarea id="dTx" placeholder="Yedek buraya gelir. İçe aktarmak için yedeği buraya yapıştır."></textarea><button class="btn" id="dExp">Yedeği göster</button><button class="btn" id="dCp">Kopyala</button><button class="btn ok" id="dImp">İçe aktar</button><button class="btn no" data-x="1">Kapat</button></div>
+
+<div class="info" id="info"></div>
+<div id="lst"></div>
+
+<div class="ft">
+<button class="btn" id="bSort">Konuma göre sırala</button>
+<button class="btn" id="bRst">Turu sıfırla</button>
+<button class="btn" id="bCpyG">Grup isimlerini kopyala</button>
+<button class="btn" id="bCpy">Tüm isimleri kopyala</button>
+<button class="btn" id="bData">Yedekle / İçe aktar</button>
+<button class="btn no" id="bClr">Tümünü temizle</button>
+</div>
+<div class="bar" style="margin-top:12px"><input id="gUrl" placeholder="Oyun adresi"><button class="btn" id="gOpen">Oyunu yenile</button></div>
+<div class="note">Bu sayfa oyuna dokunmaz: oyun ayrı bir çerçevede çalışır, liste onun üstünde durur. Veriler sadece bu tarayıcıda saklanır.</div>
+</div></div>
+<div id="ico"><button class="ib" id="iPrev">◀<br>Geri</button><div class="imid" id="imid"><b id="iCnt">⚔</b><span id="iNm"></span></div><button class="ib" id="iNext">İleri<br>▶</button><button class="ib sm2" id="iList">☰</button></div>
+<div id="mini"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'esb_yagma_sayfa_v1';
+  var S = { items: [], groups: [], cur: null };
+  var q = '', editId = null, editGid = null;
+  function $(id) { return document.getElementById(id); }
+  function uid() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function load(src) {
+    try {
+      var o = JSON.parse(src);
+      if (!o || !Array.isArray(o.items) || !Array.isArray(o.groups)) return false;
+      S.items = o.items.filter(function (i) { return i && isFinite(i.x) && isFinite(i.y); });
+      S.groups = o.groups.filter(function (g) { return g && g.id; });
+      S.cur = o.cur;
+      return true;
+    } catch (e) { return false; }
+  }
+  try { var raw = localStorage.getItem(KEY) || localStorage.getItem(KEY + '_bak'); if (raw) load(raw); } catch (e) {}
+  function fix() {
+    if (!S.groups.some(function (g) { return g.id === S.cur; })) S.cur = S.groups.length ? S.groups[0].id : null;
+  }
+  function save() {
+    try { var s = JSON.stringify({ items: S.items, groups: S.groups, cur: S.cur }); localStorage.setItem(KEY, s); localStorage.setItem(KEY + '_bak', s); } catch (e) { toast('Kaydedilemedi (tarayıcı izin vermiyor)'); }
+  }
+  if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
+  window.addEventListener('pagehide', save);
+
+  function curG() { for (var i = 0; i < S.groups.length; i++) if (S.groups[i].id === S.cur) return S.groups[i]; return null; }
+  function gItems(gid) { var id = gid || S.cur; return S.items.filter(function (i) { return i.gid === id; }); }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 2200); }
+  function copyText(t, msg) {
+    function done() { toast(msg || 'Kopyalandı'); }
+    function fb() { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Kopyalanamadı'); } a.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
+  }
+  function parseCoord(s) { var m = String(s).match(/(\d+)\D+(\d+)/); return m ? { x: +m[1], y: +m[2] } : null; }
+  function btn(c, t, f) { var b = document.createElement('button'); b.className = c; b.textContent = t; b.onclick = f; return b; }
+  function hideForms() { [].forEach.call(document.querySelectorAll('.form'), function (f) { f.classList.remove('show'); }); editId = null; editGid = null; }
+  function showForm(id) { hideForms(); $(id).classList.add('show'); }
+  [].forEach.call(document.querySelectorAll('[data-x]'), function (b) { b.onclick = hideForms; });
+
+  function curIdx(L) { var g = curG(); if (!g) return -1; for (var i = 0; i < L.length; i++) if (L[i].id === g.last) return i; return -1; }
+  function shown() {
+    var L = gItems(), c = curIdx(L);
+    if (c < 0 && L.length) { var g = curG(); g.last = L[0].id; c = 0; }
+    return c >= 0 ? L[c] : null;
+  }
+
+  function renderCard() {
+    var card = $('card'), g = curG(); card.innerHTML = '';
+    if (!g) { card.innerHTML = '<div class="empty">Önce "+ Grup" ile bir grup ekle.</div>'; return; }
+    var L = gItems(), it = shown();
+    if (!it) { card.innerHTML = '<div class="empty">Bu grup boş. "+ Ekle" ile köy ekle.</div>'; return; }
+    var idx = L.indexOf(it), rem = L.filter(function (i) { return !i.done; }).length;
+    var t = document.createElement('div'); t.className = 't'; t.textContent = g.name + '  ·  Tur ' + (g.tur || 0) + '  ·  ' + (idx + 1) + '/' + L.length + '  ·  kalan ' + rem + (it.done ? '  ·  ✓ gidildi' : '');
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name;
+    var xy = document.createElement('div'); xy.className = 'xy';
+    var by = btn('', '', function () { copyText(String(it.y), 'Y kopyalandı'); }); by.innerHTML = '<small>Y kopyala</small>' + it.y;
+    var bx = btn('', '', function () { copyText(String(it.x), 'X kopyalandı'); }); bx.innerHTML = '<small>X kopyala</small>' + it.x;
+    xy.appendChild(by); xy.appendChild(bx);
+    var nav = document.createElement('div'); nav.className = 'nav';
+    nav.appendChild(btn('btn', '◀ Önceki', prev));
+    nav.appendChild(btn('btn go', 'Gittim ✓ Sonraki ▶', next));
+    card.appendChild(t); card.appendChild(nm); card.appendChild(xy); card.appendChild(nav);
+  }
+  function next() {
+    var g = curG(), L = gItems(), n = L.length; if (!g || !n) return;
+    var it = shown(), c = L.indexOf(it), was = it.done; it.done = true;
+    if (!was && L.every(function (i) { return i.done; })) g.tur = (g.tur || 0) + 1;
+    var nx = null;
+    for (var k = 1; k <= n; k++) { var cand = L[(c + k) % n]; if (!cand.done) { nx = cand; break; } }
+    if (!nx) { L.forEach(function (i) { i.done = false; }); nx = L[(c + 1) % n]; }
+    g.last = nx.id; save(); render();
+  }
+  function prev() {
+    var g = curG(), L = gItems(), n = L.length; if (!g || !n) return;
+    var c = L.indexOf(shown()), p = L[c <= 0 ? n - 1 : c - 1];
+    g.last = p.id; save(); render();
+  }
+
+  function renderChips() {
+    var ch = $('chips'); ch.innerHTML = '';
+    S.groups.forEach(function (g) {
+      var L = gItems(g.id), rem = L.filter(function (i) { return !i.done; }).length;
+      ch.appendChild(btn('chip' + (g.id === S.cur ? ' on' : ''), g.name + ' ' + rem + '/' + L.length, function () { S.cur = g.id; q = ''; $('q').value = ''; save(); render(); }));
+    });
+    if (!S.groups.length) { var e = document.createElement('span'); e.className = 'co'; e.textContent = 'Grup yok. "+ Grup" ile ekle.'; ch.appendChild(e); }
+  }
+  function render() {
+    fix(); renderCard(); renderChips(); updateIco();
+    var lst = $('lst'); lst.innerHTML = '';
+    var L = gItems(), ql = q.toLowerCase(), cnt = 0, g = curG(), cur = g ? g.last : null;
+    $('info').textContent = g ? g.name + '  ·  Tur: ' + (g.tur || 0) + '  ·  kalan ' + L.filter(function (i) { return !i.done; }).length + '/' + L.length : '';
+    L.forEach(function (it, idx) {
+      if (ql && (it.name + ' ' + it.x + ',' + it.y).toLowerCase().indexOf(ql) < 0) return;
+      cnt++;
+      var r = document.createElement('div'); r.className = 'row' + (it.done ? ' done' : '') + (it.id === cur ? ' cur' : '');
+      var n = document.createElement('div'); n.className = 'no'; n.textContent = it.done ? '✓' : idx + 1; n.onclick = function () { it.done = !it.done; save(); render(); };
+      var inf = document.createElement('div'); inf.className = 'inf';
+      var nm = document.createElement('div'); nm.className = 'nm2'; nm.textContent = it.name;
+      var co = document.createElement('div'); co.className = 'co'; co.textContent = it.x + ', ' + it.y + (it.id === cur ? '  ·  seçili' : '');
+      inf.appendChild(nm); inf.appendChild(co);
+      var pick = btn('sm', '📌', function () { g.last = it.id; save(); render(); $('pin').scrollTop = 0; });
+      var ed = btn('sm', '✎', function () { showForm('form'); editId = it.id; $('fN').value = it.name; $('fC').value = it.x + ',' + it.y; fillFG(it.gid); });
+      var de = btn('sm', '🗑', function () { if (!confirm('"' + it.name + '" silinsin mi?')) return; if (g && g.last === it.id) g.last = null; S.items.splice(S.items.indexOf(it), 1); save(); render(); });
+      var mv = document.createElement('div'); mv.className = 'mv';
+      mv.appendChild(btn('sm', '▲', function () { move(L, idx, -1); }));
+      mv.appendChild(btn('sm', '▼', function () { move(L, idx, 1); }));
+      [n, inf, pick, ed, de, mv].forEach(function (e) { r.appendChild(e); });
+      lst.appendChild(r);
+    });
+    if (!cnt) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = !g ? 'Önce "+ Grup" ile bir grup ekle.' : (L.length ? 'Sonuç yok' : 'Bu grup boş.'); lst.appendChild(e); }
+  }
+  function move(L, i, d) {
+    var j = i + d; if (j < 0 || j >= L.length) return;
+    var a = S.items.indexOf(L[i]), b = S.items.indexOf(L[j]);
+    var t = S.items[a]; S.items[a] = S.items[b]; S.items[b] = t; save(); render();
+  }
+  function fillFG(gid) {
+    var sel = $('fG'); sel.innerHTML = '';
+    S.groups.forEach(function (g) { var o = document.createElement('option'); o.value = g.id; o.textContent = g.name; sel.appendChild(o); });
+    sel.value = gid || S.cur; sel.style.display = S.groups.length > 1 ? '' : 'none';
+  }
+
+  $('q').oninput = function () { q = this.value; render(); };
+  $('bAdd').onclick = function () { showForm('form'); $('fN').value = ''; $('fC').value = ''; fillFG(S.cur); $('fG').style.display = 'none'; $('fN').focus(); };
+  $('fOk').onclick = function () {
+    var name = $('fN').value.trim(), c = parseCoord($('fC').value);
+    if (!name) { toast('İsim yaz'); return; }
+    if (!c) { toast('Koordinat: X,Y  örn. 25155,5175'); return; }
+    var editing = editId ? S.items.filter(function (i) { return i.id === editId; })[0] : null;
+    var tgid = editing ? ($('fG').value || editing.gid) : S.cur;
+    var same = S.items.filter(function (i) { return i.x === c.x && i.y === c.y && i.id !== editId; });
+    var inG = same.filter(function (i) { return i.gid === tgid; })[0];
+    if (inG) { toast('Bu konum bu grupta mevcut: ' + inG.name); return; }
+    var other = same[0];
+    if (other && !confirm('Bu konum başka bir grupta da mevcut (' + other.name + '). Yine de eklensin mi?')) return;
+    if (editing) {
+      editing.name = name; editing.x = c.x; editing.y = c.y;
+      if (tgid !== editing.gid) {
+        var og = S.groups.filter(function (g) { return g.id === editing.gid; })[0];
+        if (og && og.last === editing.id) og.last = null;
+        editing.gid = tgid; editing.done = false;
+        S.items.splice(S.items.indexOf(editing), 1); S.items.push(editing);
+      }
+    } else {
+      if (!curG()) { var g = { id: uid(), name: 'Genel', last: null, tur: 0 }; S.groups.push(g); S.cur = g.id; }
+      S.items.push({ id: uid(), gid: S.cur, name: name, x: c.x, y: c.y });
+    }
+    hideForms(); save(); render();
+  };
+
+  $('bBulk').onclick = function () { showForm('tform'); $('tTx').focus(); };
+  $('tOk').onclick = function () {
+    var lines = $('tTx').value.split(/\r?\n/), add = [], dup = 0, bad = 0, have = {};
+    gItems().forEach(function (i) { have[i.x + ',' + i.y] = 1; });
+    lines.forEach(function (ln) {
+      if (!ln.trim()) return;
+      var m = ln.match(/(\d{1,6})\s*[,|]\s*(\d{1,6})/);
+      if (!m) { bad++; return; }
+      var x = +m[1], y = +m[2], k = x + ',' + y;
+      if (have[k]) { dup++; return; }
+      have[k] = 1;
+      var name = ln.slice(0, m.index).replace(/[\s\-·:|,]+$/, '').trim() || k;
+      add.push({ name: name, x: x, y: y });
+    });
+    if (!add.length) { toast('Eklenecek köy yok' + (bad ? ' (koordinatsız ' + bad + ')' : '') + (dup ? ' (zaten var ' + dup + ')' : '')); return; }
+    if (!curG()) { var g = { id: uid(), name: 'Genel', last: null, tur: 0 }; S.groups.push(g); S.cur = g.id; }
+    add.forEach(function (c) { S.items.push({ id: uid(), gid: S.cur, name: c.name, x: c.x, y: c.y }); });
+    $('tTx').value = ''; hideForms(); save(); render();
+    toast(add.length + ' köy eklendi' + (dup ? ', zaten var: ' + dup : '') + (bad ? ', koordinatsız: ' + bad : ''));
+  };
+
+  $('gAdd').onclick = function () { showForm('gform'); $('gN').value = ''; $('gN').focus(); };
+  $('gEd').onclick = function () { var g = curG(); if (!g) { toast('Grup yok'); return; } showForm('gform'); editGid = g.id; $('gN').value = g.name; $('gN').focus(); };
+  $('gOk').onclick = function () {
+    var name = $('gN').value.trim(); if (!name) { toast('Grup adı yaz'); return; }
+    if (editGid) { var g = curG(); if (g) g.name = name; }
+    else { var n = { id: uid(), name: name, last: null, tur: 0 }; S.groups.push(n); S.cur = n.id; q = ''; $('q').value = ''; }
+    hideForms(); save(); render();
+  };
+  $('gDel').onclick = function () {
+    var g = curG(); if (!g) { toast('Grup yok'); return; }
+    if (!confirm('"' + g.name + '" grubu ve içindeki ' + gItems().length + ' köy silinsin mi?')) return;
+    S.items = S.items.filter(function (i) { return i.gid !== g.id; });
+    S.groups.splice(S.groups.indexOf(g), 1); S.cur = null; save(); render();
+  };
+
+  $('bSort').onclick = function () { if (!curG()) { toast('Önce grup ekle'); return; } showForm('sform'); $('sC').focus(); };
+  function doSort(all) {
+    var c = parseCoord($('sC').value), g = curG();
+    if (!c) { toast('Konum: X,Y  örn. 25155,5175'); return; }
+    if (!confirm((all ? 'Tüm gruplar' : '"' + g.name + '" grubu') + ' ' + c.x + ',' + c.y + ' konumuna yakından uzağa sıralansın mı?')) return;
+    (all ? S.groups.map(function (x) { return x.id; }) : [g.id]).forEach(function (gid) {
+      var L = S.items.filter(function (i) { return i.gid === gid; });
+      var pos = L.map(function (i) { return S.items.indexOf(i); }).sort(function (a, b) { return a - b; });
+      L.map(function (i) { return { i: i, d: Math.hypot(i.x - c.x, i.y - c.y) }; }).sort(function (a, b) { return a.d - b.d; }).forEach(function (o, k) { S.items[pos[k]] = o.i; });
+    });
+    hideForms(); save(); render(); toast('Sıralandı');
+  }
+  $('sOk').onclick = function () { doSort(false); };
+  $('sAll').onclick = function () { doSort(true); };
+
+  $('bRst').onclick = function () {
+    var g = curG(); if (!g) { toast('Grup yok'); return; }
+    if (!confirm('"' + g.name + '" grubunun turu sıfırlansın mı?')) return;
+    gItems().forEach(function (i) { i.done = false; }); var L = gItems(); g.last = L.length ? L[0].id : null; g.tur = 0; save(); render(); toast('Tur sıfırlandı');
+  };
+  function names(a) { return a.map(function (i) { return i.name; }).join('\n'); }
+  $('bCpyG').onclick = function () { var L = gItems(); if (!L.length) { toast('Liste boş'); return; } copyText(names(L)); };
+  $('bCpy').onclick = function () {
+    var all = []; S.groups.forEach(function (g) { all = all.concat(gItems(g.id)); });
+    if (!all.length) { toast('Liste boş'); return; } copyText(names(all));
+  };
+  $('bClr').onclick = function () {
+    if (!S.items.length && !S.groups.length) { toast('Liste zaten boş'); return; }
+    if (!confirm('Tüm gruplar ve tüm liste silinsin mi? (Önce yedek almanı öneririm)')) return;
+    S.items = []; S.groups = []; S.cur = null; save(); render();
+  };
+
+  $('bData').onclick = function () { showForm('dform'); $('dTx').value = ''; };
+  $('dExp').onclick = function () { $('dTx').value = JSON.stringify({ items: S.items, groups: S.groups, cur: S.cur }); };
+  $('dCp').onclick = function () { var v = $('dTx').value; if (!v) { toast('Önce "Yedeği göster"e bas'); return; } copyText(v, 'Yedek kopyalandı'); };
+  $('dImp').onclick = function () {
+    var v = $('dTx').value.trim(); if (!v) { toast('Yedeği buraya yapıştır'); return; }
+    var old = JSON.stringify({ items: S.items, groups: S.groups, cur: S.cur });
+    if (S.items.length && !confirm('Mevcut liste bu yedekle değiştirilecek. Devam edilsin mi?')) return;
+    if (!load(v)) { load(old); toast('Yedek okunamadı'); return; }
+    S.items.forEach(function (i) { if (!i.gid && S.groups.length) i.gid = S.groups[0].id; });
+    hideForms(); save(); render(); toast('İçe aktarıldı: ' + S.items.length + ' köy');
+  };
+
+
+  var UK = 'esb_yagma_ui_v1', U = { pos: null, ppos: null, big: false, open: false, url: 'https://targunonline.com/', mini: false };
+  try { var ur = localStorage.getItem(UK); if (ur) { var uo = JSON.parse(ur); for (var uk in uo) U[uk] = uo[uk]; } } catch (e) {}
+  function saveUI() { try { localStorage.setItem(UK, JSON.stringify(U)); } catch (e) {} }
+  window.addEventListener('pagehide', saveUI);
+  var ico = $('ico'), pan = $('pan'), mini = $('mini'), hidden = false;
+
+  function updateIco() {
+    var g = curG();
+    if (!g) { $('iCnt').textContent = '⚔ –'; $('iNm').textContent = 'grup yok'; renderMini(); return; }
+    var L = gItems(), it = shown(), c = it ? L.indexOf(it) : -1, rem = L.filter(function (i) { return !i.done; }).length;
+    $('iCnt').textContent = g.name + ' ' + (c >= 0 ? (c + 1) : '–') + '/' + L.length;
+    $('iNm').textContent = (it ? it.name + ' · ' : '') + 'kalan ' + rem;
+    renderMini();
+  }
+  function renderMini() {
+    mini.innerHTML = '';
+    var it = curG() ? shown() : null;
+    if (!it || !U.mini || U.open || hidden) { mini.style.display = 'none'; return; }
+    var n = document.createElement('div'); n.className = 'mn'; n.textContent = it.name + (it.done ? ' ✓' : '');
+    var xy = document.createElement('div'); xy.className = 'xy';
+    var by = btn('', '', function () { copyText(String(it.y), 'Y kopyalandı'); }); by.innerHTML = '<small>Y kopyala</small>' + it.y;
+    var bx = btn('', '', function () { copyText(String(it.x), 'X kopyalandı'); }); bx.innerHTML = '<small>X kopyala</small>' + it.x;
+    xy.appendChild(by); xy.appendChild(bx); mini.appendChild(n); mini.appendChild(xy);
+    mini.style.display = 'block'; placeMini();
+  }
+  function placeMini() {
+    var p = U.pos; if (!p) return;
+    mini.style.left = Math.max(0, Math.min(window.innerWidth - 254, p.x)) + 'px';
+    mini.style.top = (p.y > 130 ? p.y - 98 : p.y + 60) + 'px';
+  }
+  function place() {
+    var w = ico.offsetWidth || 240, p = U.pos || { x: Math.max(0, window.innerWidth - 260), y: 180 };
+    p.x = Math.max(0, Math.min(window.innerWidth - w, p.x));
+    p.y = Math.max(0, Math.min(window.innerHeight - 56, p.y));
+    U.pos = p; ico.style.left = p.x + 'px'; ico.style.top = p.y + 'px'; placeMini();
+  }
+  function applyPanPos() {
+    if (!U.ppos) { pan.style.left = ''; pan.style.top = ''; pan.style.bottom = ''; pan.style.transform = ''; return; }
+    var w = pan.offsetWidth, h = pan.offsetHeight;
+    U.ppos.x = Math.max(0, Math.min(window.innerWidth - w, U.ppos.x));
+    U.ppos.y = Math.max(0, Math.min(window.innerHeight - h, U.ppos.y));
+    pan.style.left = U.ppos.x + 'px'; pan.style.top = U.ppos.y + 'px'; pan.style.bottom = 'auto'; pan.style.transform = 'none';
+  }
+  function setOpen(v) {
+    U.open = v; pan.classList.toggle('show', v); ico.style.display = v ? 'none' : 'flex'; saveUI();
+    if (v) { applyPanPos(); render(); } else { place(); renderMini(); }
+  }
+  function hideAll() { U.open = false; saveUI(); hidden = true; pan.classList.remove('show'); ico.style.display = 'none'; mini.style.display = 'none'; }
+
+  var imid = $('imid'), drag = null;
+  imid.addEventListener('pointerdown', function (e) { drag = { sx: e.clientX, sy: e.clientY, ox: U.pos.x, oy: U.pos.y, moved: false }; imid.setPointerCapture(e.pointerId); });
+  imid.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
+    if (drag.moved) { U.pos = { x: drag.ox + dx, y: drag.oy + dy }; place(); }
+  });
+  imid.addEventListener('pointerup', function () {
+    if (!drag) return;
+    var m = drag.moved; drag = null; if (!m) { U.mini = !U.mini; renderMini(); } saveUI();
+  });
+  var hd = $('hd'), pdrag = null;
+  hd.addEventListener('pointerdown', function (e) {
+    var t = e.target; if (t && t.closest && t.closest('button')) return;
+    var r = pan.getBoundingClientRect(); if (!U.ppos) U.ppos = { x: r.left, y: r.top };
+    pdrag = { sx: e.clientX, sy: e.clientY, ox: U.ppos.x, oy: U.ppos.y }; hd.setPointerCapture(e.pointerId);
+  });
+  hd.addEventListener('pointermove', function (e) { if (!pdrag) return; U.ppos = { x: pdrag.ox + e.clientX - pdrag.sx, y: pdrag.oy + e.clientY - pdrag.sy }; applyPanPos(); });
+  hd.addEventListener('pointerup', function () { if (pdrag) { pdrag = null; saveUI(); } });
+
+  $('iNext').onclick = function () { U.mini = true; next(); };
+  $('iPrev').onclick = function () { U.mini = true; prev(); };
+  $('iList').onclick = function () { setOpen(true); };
+  $('hBig').onclick = function () { U.big = !U.big; pan.classList.toggle('big', U.big); applyPanPos(); saveUI(); };
+  $('hMin').onclick = function () { setOpen(false); };
+  $('hX').onclick = function () { if (confirm('Kapatmaya emin misiniz?')) hideAll(); };
+  window.addEventListener('resize', function () { place(); applyPanPos(); });
+  $('gUrl').value = U.url;
+  function loadGame() { var u = $('gUrl').value.trim() || U.url; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; U.url = u; $('gUrl').value = u; saveUI(); $('game').src = u; }
+  $('gOpen').onclick = loadGame;
+  $('game').src = U.url;
+  pan.classList.toggle('big', U.big);
+  fix(); render(); place(); setOpen(U.open);
+})();
+</script>
+</body>
+</html>
